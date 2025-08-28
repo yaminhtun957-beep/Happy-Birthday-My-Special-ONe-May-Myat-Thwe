@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>🩷 Happy Birthday, My Dearest One 🌸 May Myat Thwe</title>
+  <style>
+    :root{
+      --bg: #fff0f6;
+      --text: #3b2941;
+      --card: rgba(255,255,255,0.6);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:flex-start;
+      gap:18px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Myanmar", "Myanmar3", sans-serif;
+      background: linear-gradient(180deg,var(--bg),#ffeef8 60%);
+      color:var(--text);
+      padding:28px;
+    }
+    header{ text-align:center; margin-top:6px; }
+    h1{ margin:6px 0; font-size:1.4rem; }
+
+    .stage{
+      width:100%;
+      max-width:920px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:14px;
+      background:var(--card);
+      padding:18px;
+      border-radius:16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    }
+
+    .balloons {
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:center;
+      gap:14px;
+      padding:8px;
+    }
+
+    .balloon{
+      width:92px;
+      height:120px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      user-select:none;
+      transition:transform 360ms cubic-bezier(.2,.9,.3,1), opacity 300ms linear;
+      will-change:transform,opacity;
+      position:relative;
+    }
+    .balloon svg{ width:80px; height:100px; display:block; }
+
+    .balloon.popped{
+      transform: scale(0.05) rotate(-30deg);
+      opacity:0;
+      pointer-events:none;
+    }
+
+    .small-line{ width:2px; height:18px; background:transparent; position:absolute; bottom:-18px; left:50%; transform:translateX(-50%); }
+
+    .msg-lines{
+      width:100%;
+      max-width:720px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:6px;
+      margin-top:6px;
+    }
+    .message-line{
+      opacity:0;
+      transform: translateY(6px);
+      transition: opacity 420ms ease, transform 420ms ease;
+      font-size:1rem;
+      text-align:center;
+      background: rgba(255,255,255,0.6);
+      padding:6px 10px;
+      border-radius:10px;
+      width:fit-content;
+    }
+    .message-line.visible{
+      opacity:1;
+      transform: translateY(0);
+    }
+
+    #finalMessage{
+      display:none;
+      margin-top:12px;
+      padding:12px 16px;
+      border-radius:12px;
+      background: linear-gradient(180deg,#fff,#ffeef8);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+      text-align:center;
+    }
+    #finalMessage.show{
+      display:block;
+      animation:fadeIn 800ms ease both;
+    }
+    @keyframes fadeIn{ from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+
+    footer{ font-size:0.82rem; opacity:0.75; margin-top:6px; }
+
+    @media (max-width:520px){
+      .balloon{ width:70px; height:98px; }
+      .message-line{ font-size:0.95rem }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🩷 Happy Birthday, My Dearest One 🌸 May Myat Thwe</h1>
+  </header>
+
+  <main class="stage" role="main" aria-label="Balloon pop stage">
+    <div class="balloons" id="balloons" aria-live="polite"></div>
+
+    <div class="msg-lines" id="msgLines" aria-hidden="true"></div>
+
+    <div id="finalMessage" aria-hidden="true">
+      <strong>🎉 Surprise!</strong>
+      <p style="margin:8px 0 0 0; white-space:pre-line;">
+I hope today is filled with the happiness you deserve —
+laughter,
+sweet memories,
+and maybe a little extra cake too 🎂💕
+May this new year of your life
+be full of love, calm moments,
+and beautiful surprises.
+      </p>
+    </div>
+  </main>
+
+  <!-- bundled mp3 file -->
+  <audio id="popSound" src="./happy-birthday.mp3" preload="auto"></audio>
+
+  <script>
+    const lines = [
+      "I hope today is filled with the happiness you deserve —",
+      "laughter,",
+      "sweet memories,",
+      "and maybe a little extra cake too 🎂💕",
+      "May this new year of your life",
+      "be full of love, calm moments,",
+      "and beautiful surprises."
+    ];
+
+    const colors = ["#ff9bb5","#ffc3bf","#ffd9b3","#fff1a8","#c9f7b9","#bfe7ff","#d4c6ff"];
+
+    const balloonsDiv = document.getElementById("balloons");
+    const msgLinesDiv = document.getElementById("msgLines");
+    const finalMessage = document.getElementById("finalMessage");
+    const popAudio = document.getElementById("popSound");
+
+    lines.forEach((ln) => {
+      const p = document.createElement("div");
+      p.className = "message-line";
+      p.textContent = ln;
+      msgLinesDiv.appendChild(p);
+    });
+
+    let poppedCount = 0;
+
+    function balloonSVG(fill){
+      return `
+      <svg viewBox="0 0 64 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <ellipse cx="32" cy="30" rx="22" ry="26" fill="${fill}" stroke="#ffffff" stroke-opacity="0.25" stroke-width="2"/>
+        <path d="M22 50 C26 64, 38 64, 42 50" fill="${fill}" opacity="0.95"/>
+        <line x1="32" y1="52" x2="32" y2="75" stroke="${fill}" stroke-width="2" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    for (let i = 0; i < 7; i++){
+      const b = document.createElement("button");
+      b.className = "balloon";
+      b.type = "button";
+      b.setAttribute("aria-label", "Balloon " + (i+1) + " - click to pop");
+      b.innerHTML = balloonSVG(colors[i % colors.length]) + '<div class="small-line" aria-hidden="true"></div>';
+      balloonsDiv.appendChild(b);
+
+      b.addEventListener("click", function(){
+        if (b.classList.contains("popped")) return;
+        try {
+          popAudio.currentTime = 0;
+          popAudio.play();
+        } catch (err){ console.warn("Audio error:", err); }
+
+        b.classList.add("popped");
+        const lineEl = document.querySelectorAll(".message-line")[i];
+        if (lineEl){
+          lineEl.classList.add("visible");
+          msgLinesDiv.setAttribute("aria-hidden","false");
+        }
+
+        poppedCount++;
+        if (poppedCount === 7){
+          setTimeout(()=> {
+            finalMessage.classList.add("show");
+            finalMessage.setAttribute("aria-hidden","false");
+            finalMessage.scrollIntoView({behavior:"smooth", block:"center"});
+          }, 520);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
